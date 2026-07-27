@@ -1,0 +1,14 @@
+dnspython==2.8.0
+greenlet==3.5.4
+h11==0.16.0
+idna==3.18
+MarkupSafe==3.0.3
+passlib==1.7.4
+psycopg2-binary==2.9.12
+pyasn1==0.6.4
+pycparser==3.0
+python-dotenv==1.2.2
+six==1.17.0
+typing_extensions==4.16.0
+pip freeze > requirements.txt
+pip freeze > requirements.txt
