@@ -1,115 +1,242 @@
 import { useEffect, useState } from "react";
+import {
+  FaWallet,
+  FaArrowTrendUp,
+  FaArrowTrendDown,
+  FaPiggyBank,
+} from "react-icons/fa6";
 
 import { getDashboardSummary } from "../../api/dashboardService";
 
-import SummaryCard from "../../components/dashboard/SummaryCard";
 import MonthlyChart from "../../components/dashboard/MonthlyChart";
+
+import StatCard from "../../components/common/StatCard";
+import PageHeader from "../../components/common/PageHeader";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
+import GradientCard from "../../components/common/GradientCard";
+import SectionTitle from "../../components/common/SectionTitle";
 
 export default function Dashboard() {
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchDashboardSummary();
+    fetchSummary();
   }, []);
 
-  const fetchDashboardSummary = async () => {
+  const fetchSummary = async () => {
     try {
       const data = await getDashboardSummary();
       setSummary(data);
     } catch (error) {
-      console.error("Dashboard Error:", error);
+      console.error(error);
     } finally {
       setLoading(false);
     }
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#0B1220] flex items-center justify-center">
-        <h1 className="text-white text-3xl font-bold">
-          Loading Dashboard...
-        </h1>
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
-  const savings = summary.total_income - summary.total_expense;
+  const savings =
+    summary.total_income - summary.total_expense;
 
   return (
     <div className="min-h-screen bg-[#0B1220] text-white p-8">
 
-      {/* Page Heading */}
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold">
-          Dashboard
-        </h1>
+      <PageHeader
+        title="Welcome Back 👋"
+        subtitle="Here's an overview of your financial activity."
+      />
 
-        <p className="text-gray-400 mt-2">
-          Welcome to PennyWise AI
-        </p>
-      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-
-        <SummaryCard
+        <StatCard
           title="Current Balance"
           value={summary.current_balance}
+          icon={<FaWallet />}
+          color="from-cyan-500 to-blue-500"
         />
 
-        <SummaryCard
-          title="Total Income"
+        <StatCard
+          title="Income"
           value={summary.total_income}
-          color="text-green-400"
+          icon={<FaArrowTrendUp />}
+          color="from-green-500 to-emerald-500"
         />
 
-        <SummaryCard
-          title="Total Expense"
+        <StatCard
+          title="Expenses"
           value={summary.total_expense}
-          color="text-red-400"
+          icon={<FaArrowTrendDown />}
+          color="from-red-500 to-pink-500"
         />
 
-        <SummaryCard
+        <StatCard
           title="Savings"
           value={savings}
-          color="text-blue-400"
+          icon={<FaPiggyBank />}
+          color="from-violet-500 to-purple-500"
         />
 
       </div>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+      <div className="grid lg:grid-cols-2 gap-8 mt-10">
 
-        <div className="bg-[#1F2937] rounded-2xl p-6 shadow-lg">
+        <GradientCard>
 
-          <h2 className="text-xl font-semibold">
-            Total Income Records
-          </h2>
+          <SectionTitle>
+            Financial Records
+          </SectionTitle>
 
-          <p className="text-5xl font-bold text-green-400 mt-6">
-            {summary.income_count}
-          </p>
+          <div className="space-y-6">
 
-        </div>
+            <div className="flex justify-between items-center">
 
-        <div className="bg-[#1F2937] rounded-2xl p-6 shadow-lg">
+              <span className="text-gray-400">
+                Income Entries
+              </span>
 
-          <h2 className="text-xl font-semibold">
-            Total Expense Records
-          </h2>
+              <span className="text-4xl font-bold text-green-400">
+                {summary.income_count}
+              </span>
 
-          <p className="text-5xl font-bold text-red-400 mt-6">
-            {summary.expense_count}
-          </p>
+            </div>
 
-        </div>
+            <div className="border border-slate-700"></div>
+
+            <div className="flex justify-between items-center">
+
+              <span className="text-gray-400">
+                Expense Entries
+              </span>
+
+              <span className="text-4xl font-bold text-red-400">
+                {summary.expense_count}
+              </span>
+
+            </div>
+
+          </div>
+
+        </GradientCard>
+
+        <GradientCard>
+
+          <SectionTitle>
+            Financial Health
+          </SectionTitle>
+
+          <div className="space-y-5">
+
+            <div>
+
+              <div className="flex justify-between mb-2">
+
+                <span>Income</span>
+
+                <span>
+                  ₹{summary.total_income}
+                </span>
+
+              </div>
+
+              <div className="h-3 rounded-full bg-slate-700">
+
+                <div
+                  className="h-3 rounded-full bg-green-500"
+                  style={{
+                    width: "100%",
+                  }}
+                />
+
+              </div>
+
+            </div>
+
+            <div>
+
+              <div className="flex justify-between mb-2">
+
+                <span>Expenses</span>
+
+                <span>
+                  ₹{summary.total_expense}
+                </span>
+
+              </div>
+
+              <div className="h-3 rounded-full bg-slate-700">
+
+                <div
+                  className="h-3 rounded-full bg-red-500"
+                  style={{
+                    width:
+                      summary.total_income > 0
+                        ? `${
+                            (summary.total_expense /
+                              summary.total_income) *
+                            100
+                          }%`
+                        : "0%",
+                  }}
+                />
+
+              </div>
+
+            </div>
+
+            <div>
+
+              <div className="flex justify-between mb-2">
+
+                <span>Savings</span>
+
+                <span>
+                  ₹{savings}
+                </span>
+
+              </div>
+
+              <div className="h-3 rounded-full bg-slate-700">
+
+                <div
+                  className="h-3 rounded-full bg-cyan-500"
+                  style={{
+                    width:
+                      summary.total_income > 0
+                        ? `${
+                            (savings /
+                              summary.total_income) *
+                            100
+                          }%`
+                        : "0%",
+                  }}
+                />
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </GradientCard>
 
       </div>
 
-      {/* Monthly Chart */}
       <div className="mt-10">
-        <MonthlyChart />
+
+        <GradientCard>
+
+          <SectionTitle>
+            Monthly Income vs Expense
+          </SectionTitle>
+
+          <MonthlyChart />
+
+        </GradientCard>
+
       </div>
 
     </div>
